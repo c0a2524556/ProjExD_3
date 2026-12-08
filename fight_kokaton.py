@@ -18,12 +18,12 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     引数：こうかとんや爆弾，ビームなどのRect
     戻り値：横方向，縦方向のはみ出し判定結果（画面内：True／画面外：False）
     """
-    yoko, tate = True, True
-    if obj_rct.left < 0 or WIDTH < obj_rct.right:
-        yoko = False
-    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
-        tate = False
-    return yoko, tate
+    yoko, tate = True, True  # 最初は横・縦とも画面内（True）としておく
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:  # 左端か右端が画面からはみ出していたら
+        yoko = False  # 横方向は画面外
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:  # 上端か下端が画面からはみ出していたら
+        tate = False  # 縦方向は画面外
+    return yoko, tate  # 横・縦の判定結果をタプルで返す
 
 
 class Bird:
