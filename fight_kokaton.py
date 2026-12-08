@@ -170,6 +170,8 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     # ビームと爆弾が衝突したら，両方とも消滅させる
                     beam, bomb = None, None
+                    bird.change_img(6, screen)  # 喜ぶこうかとん画像に切り替える
+
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         if beam is not None:  # ビームが存在するときだけ動かす
