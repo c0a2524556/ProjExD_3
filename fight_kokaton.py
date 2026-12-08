@@ -171,7 +171,7 @@ def main():
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]  # 爆弾のリスト
-    beam = None  # ゲーム初期化時にはビームは存在しない
+    beams = []  # ビームのリスト（最初は空）
     score = Score()  # スコアクラスのインスタンス生成
     clock = pg.time.Clock()
     tmr = 0
@@ -181,7 +181,7 @@ def main():
                 return
             if event.type == pg.KEYDOWN and event.key == pg.K_SPACE:
                 # スペースキー押下でBeamクラスのインスタンス生成
-                beam = Beam(bird)
+                beams.append(Beam(bird))
         screen.blit(bg_img, [0, 0])
         
         for bomb in bombs:
@@ -195,17 +195,22 @@ def main():
                 time.sleep(1)
                 return
         for j, bomb in enumerate(bombs):
-            if beam is not None:
-                if beam.rct.colliderect(bomb.rct):
-                    # ビームと爆弾が衝突したら，両方とも消滅させる
-                    beam, bombs[j] = None, None
-                    score.score += 1  # 1点アップ
-                    bird.change_img(6, screen)  # 喜ぶこうかとん画像に切り替える
+            for i, beam in enumerate(beams):
+                if beam is not None:
+                    if beam.rct.colliderect(bomb.rct):
+                        # ビームと爆弾が衝突したら，両方とも消滅させる
+                        beams[i], bombs[j] = None, None
+                        score.score += 1  # 1点アップ
+                        bird.change_img(6, screen)  # 喜ぶこうかとん画像に切り替える
+                        break  # この爆弾はもう消えたので，次の爆弾へ
         bombs = [bomb for bomb in bombs if bomb is not None]  # Noneでない爆弾だけ残す
+        beams = [beam for beam in beams if beam is not None]  # Noneでないビームだけ残す
+        # 画面外に出たビームはリストから削除する（しないとリストが大きくなり続ける）
+        beams = [beam for beam in beams if check_bound(beam.rct) == (True, True)]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        if beam is not None:  # ビームが存在するときだけ動かす
+        for beam in beams:
             beam.update(screen)
         for bomb in bombs:
             bomb.update(screen)
